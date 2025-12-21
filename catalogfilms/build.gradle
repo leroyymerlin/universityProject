@@ -1,0 +1,56 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.moviecatalog'
+version = '1.0.0'
+sourceCompatibility = '11'
+
+repositories {
+    mavenCentral()
+    // Альтернативные репозитории если Maven Central недоступен
+    maven { url 'https://repo1.maven.org/maven2/' }
+    maven { url 'https://jitpack.io' }
+}
+
+dependencies {
+    // PostgreSQL драйвер - ВАЖНО: используйте актуальную версию
+    implementation 'org.postgresql:postgresql:42.7.2'
+
+    // Jackson для JSON - полный набор
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
+    implementation 'com.fasterxml.jackson.core:jackson-core:2.15.2'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.15.2'
+
+    // Для удобства можно использовать jackson-modules
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.2'
+
+    // jbcrypt для хеширования паролей
+    implementation 'org.mindrot:jbcrypt:0.4'
+
+    // Логирование
+    implementation 'org.apache.logging.log4j:log4j-core:2.20.0'
+    implementation 'org.apache.logging.log4j:log4j-api:2.20.0'
+}
+
+application {
+    mainClass = 'com.moviecatalog.App'
+}
+
+jar {
+    archiveBaseName = 'catalogfilms'
+    archiveVersion = '1.0.0'
+
+    manifest {
+        attributes(
+                'Main-Class': 'com.moviecatalog.App'
+        )
+    }
+
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

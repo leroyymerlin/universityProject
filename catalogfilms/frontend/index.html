@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог фильмов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        .auth-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .controls-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .search-container {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .search-btn {
+            padding: 12px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .search-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .add-movie-btn {
+            padding: 12px 20px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            white-space: nowrap;
+        }
+
+        .add-movie-btn:hover {
+            background-color: #27ae60;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .movie-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .movie-info {
+            padding: 15px;
+        }
+
+        .movie-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        .movie-year, .movie-director {
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .movie-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-update {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-update:hover {
+            background-color: #d35400;
+        }
+
+        .btn-login {
+            background-color: #2ecc71;
+            color: white;
+            padding: 10px 20px;
+        }
+
+        .btn-login:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-logout {
+            background-color: #95a5a6;
+            color: white;
+            padding: 10px 20px;
+        }
+
+        .btn-logout:hover {
+            background-color: #7f8c8d;
+        }
+
+        .admin-indicator {
+            background-color: #2ecc71;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-save {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background-color: #2980b9;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-size: 18px;
+        }
+
+        .loading {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: #3498db;
+            font-size: 18px;
+        }
+
+        .error-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 20px;
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .success-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 20px;
+            background-color: #2ecc71;
+            color: white;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .movies-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .controls-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Каталог фильмов</h1>
+        <div class="auth-section">
+            <div id="admin-indicator" class="admin-indicator" style="display: none;">Администратор</div>
+            <button id="login-btn" class="btn btn-login">Войти как администратор</button>
+            <button id="logout-btn" class="btn btn-logout" style="display: none;">Выйти</button>
+        </div>
+    </header>
+
+    <div class="controls-section">
+        <div class="search-container">
+            <input type="text" id="search-input" class="search-input" placeholder="Поиск фильмов...">
+            <button id="search-btn" class="search-btn">Найти</button>
+        </div>
+        <button id="add-movie-btn" class="add-movie-btn" style="display: none;">+ Добавить фильм</button>
+    </div>
+
+    <div id="messages-container"></div>
+
+    <div id="movies-grid" class="movies-grid">
+        <!-- Фильмы будут загружены с помощью AJAX -->
+        <div class="loading">Загрузка фильмов...</div>
+    </div>
+</div>
+
+<!-- Модальное окно для входа -->
+<div id="login-modal" class="modal">
+    <div class="modal-content">
+        <h2>Вход для администратора</h2>
+        <div class="form-group">
+            <label for="admin-username">Логин:</label>
+            <input type="text" id="admin-username" value="admin">
+        </div>
+        <div class="form-group">
+            <label for="admin-password">Пароль:</label>
+            <input type="password" id="admin-password" value="admin">
+        </div>
+        <div class="modal-actions">
+            <button id="cancel-login" class="btn btn-cancel">Отмена</button>
+            <button id="confirm-login" class="btn btn-save">Войти</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для добавления/редактирования фильма -->
+<div id="movie-modal" class="modal">
+    <div class="modal-content">
+        <h2 id="movie-modal-title">Добавить фильм</h2>
+        <div class="form-group">
+            <label for="movie-title">Название:</label>
+            <input type="text" id="movie-title">
+        </div>
+        <div class="form-group">
+            <label for="movie-year">Год выпуска:</label>
+            <input type="number" id="movie-year" min="1900" max="2030">
+        </div>
+        <div class="form-group">
+            <label for="movie-director">Режиссер:</label>
+            <input type="text" id="movie-director">
+        </div>
+        <div class="form-group">
+            <label for="movie-poster">URL постера:</label>
+            <input type="text" id="movie-poster" placeholder="https://example.com/poster.jpg">
+        </div>
+        <div class="modal-actions">
+            <button id="cancel-movie" class="btn btn-cancel">Отмена</button>
+            <button id="save-movie" class="btn btn-save">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Состояние приложения
+    let isAdmin = false;
+    let currentEditingMovieId = null;
+    let movies = [];
+
+    // Конфигурация API
+    const API_BASE_URL = 'https://localhost:8443';
+    const MOVIES_API_URL = API_BASE_URL + '/api/movies';
+    const SEARCH_API_URL = API_BASE_URL + '/api/search';
+    const LOGIN_API_URL = API_BASE_URL + '/api/login';
+    const LOGOUT_API_URL = API_BASE_URL + '/api/logout';
+    const CHECK_AUTH_API_URL = API_BASE_URL + '/api/check-auth';
+
+    // DOM элементы
+    const moviesGrid = document.getElementById('movies-grid');
+    const loginBtn = document.getElementById('login-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const addMovieBtn = document.getElementById('add-movie-btn');
+    const adminIndicator = document.getElementById('admin-indicator');
+    const searchInput = document.getElementById('search-input');
+    const searchBtn = document.getElementById('search-btn');
+    const loginModal = document.getElementById('login-modal');
+    const movieModal = document.getElementById('movie-modal');
+    const cancelLoginBtn = document.getElementById('cancel-login');
+    const confirmLoginBtn = document.getElementById('confirm-login');
+    const cancelMovieBtn = document.getElementById('cancel-movie');
+    const saveMovieBtn = document.getElementById('save-movie');
+    const movieModalTitle = document.getElementById('movie-modal-title');
+    const messagesContainer = document.getElementById('messages-container');
+
+    // Инициализация приложения
+    document.addEventListener('DOMContentLoaded', function() {
+        // Проверить авторизацию из localStorage
+        checkAuthFromStorage();
+
+        // Загрузить фильмы
+        loadMovies();
+
+        // Обработчики событий
+        loginBtn.addEventListener('click', showLoginModal);
+        logoutBtn.addEventListener('click', logout);
+        addMovieBtn.addEventListener('click', () => showMovieModal());
+        searchBtn.addEventListener('click', handleSearch);
+        searchInput.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                handleSearch();
+            }
+        });
+
+        cancelLoginBtn.addEventListener('click', hideLoginModal);
+        confirmLoginBtn.addEventListener('click', handleLogin);
+        cancelMovieBtn.addEventListener('click', hideMovieModal);
+        saveMovieBtn.addEventListener('click', saveMovie);
+    });
+
+    // =============== ФУНКЦИИ РАБОТЫ С API ===============
+
+    // Получить заголовки с авторизацией
+    function getAuthHeaders() {
+        const sessionId = localStorage.getItem('sessionId');
+        const headers = {
+            'Content-Type': 'application/json'
+        };
+
+        if (sessionId) {
+            headers['Authorization'] = `Bearer ${sessionId}`;
+        }
+
+        return headers;
+    }
+
+    // Загрузить фильмы с сервера
+    async function loadMovies() {
+        try {
+            showLoading();
+            const response = await fetch(MOVIES_API_URL);
+
+            if (!response.ok) {
+                throw new Error(`Ошибка HTTP: ${response.status}`);
+            }
+
+            movies = await response.json();
+            renderMovies(movies);
+        } catch (error) {
+            console.error('Ошибка загрузки фильмов:', error);
+            showError('Не удалось загрузить фильмы. Проверьте соединение с сервером.');
+            renderMovies([]);
+        }
+    }
+
+    // Поиск фильмов
+    async function handleSearch() {
+        const searchTerm = searchInput.value.trim();
+
+        if (!searchTerm) {
+            loadMovies();
+            return;
+        }
+
+        try {
+            showLoading();
+            const response = await fetch(`${SEARCH_API_URL}?query=${encodeURIComponent(searchTerm)}`);
+
+            if (!response.ok) {
+                throw new Error(`Ошибка HTTP: ${response.status}`);
+            }
+
+            movies = await response.json();
+            renderMovies(movies);
+        } catch (error) {
+            console.error('Ошибка поиска:', error);
+            showError('Ошибка при поиске фильмов');
+        }
+    }
+
+    // Проверить авторизацию из localStorage
+    function checkAuthFromStorage() {
+        const sessionId = localStorage.getItem('sessionId');
+        const adminStatus = localStorage.getItem('isAdmin');
+
+        if (sessionId && adminStatus === 'true') {
+            isAdmin = true;
+            updateAdminUI();
+
+            // Опционально: проверить валидность сессии на сервере
+            checkAuthWithServer(sessionId);
+        } else {
+            isAdmin = false;
+            updateAdminUI();
+        }
+    }
+
+    // Проверить авторизацию на сервере
+    async function checkAuthWithServer(sessionId) {
+        try {
+            const response = await fetch(CHECK_AUTH_API_URL, {
+                headers: {
+                    'Authorization': `Bearer ${sessionId}`
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (!data.authenticated) {
+                    // Сессия недействительна на сервере
+                    clearAuthData();
+                }
+            }
+        } catch (error) {
+            console.error('Ошибка проверки авторизации:', error);
+        }
+    }
+
+    // Вход в систему
+    async function handleLogin() {
+        const username = document.getElementById('admin-username').value;
+        const password = document.getElementById('admin-password').value;
+
+        if (!username || !password) {
+            showError('Введите логин и пароль');
+            return;
+        }
+
+        try {
+            const response = await fetch(LOGIN_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+
+                if (data.success && data.sessionId) {
+                    // Сохраняем данные в localStorage
+                    localStorage.setItem('sessionId', data.sessionId);
+                    localStorage.setItem('isAdmin', 'true');
+                    localStorage.setItem('username', username);
+
+                    isAdmin = true;
+                    updateAdminUI();
+                    hideLoginModal();
+                    showSuccess('Успешный вход в систему');
+                    loadMovies(); // Перезагружаем фильмы для показа кнопок управления
+                } else {
+                    showError('Неверные учетные данные');
+                }
+            } else {
+                const error = await response.json();
+                showError(error.message || 'Ошибка входа');
+            }
+        } catch (error) {
+            console.error('Ошибка входа:', error);
+            showError('Ошибка соединения с сервером');
+        }
+    }
+
+    // Выход из системы
+    async function logout() {
+        const sessionId = localStorage.getItem('sessionId');
+
+        if (sessionId) {
+            try {
+                await fetch(LOGOUT_API_URL, {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+            } catch (error) {
+                console.error('Ошибка выхода:', error);
+            }
+        }
+
+        // Очищаем данные авторизации
+        clearAuthData();
+        showSuccess('Вы вышли из системы');
+    }
+
+    // Очистить данные авторизации
+    function clearAuthData() {
+        localStorage.removeItem('sessionId');
+        localStorage.removeItem('isAdmin');
+        localStorage.removeItem('username');
+        isAdmin = false;
+        updateAdminUI();
+        loadMovies(); // Перезагружаем фильмы для скрытия кнопок управления
+    }
+
+    // Сохранить фильм (создание/обновление)
+    async function saveMovie() {
+        const title = document.getElementById('movie-title').value.trim();
+        const year = parseInt(document.getElementById('movie-year').value);
+        const director = document.getElementById('movie-director').value.trim();
+        const posterUrl = document.getElementById('movie-poster').value.trim();
+
+        // Валидация
+        if (!title) {
+            showError('Название обязательно');
+            return;
+        }
+        if (!year || year < 1900 || year > 2030) {
+            showError('Год должен быть между 1900 и 2030');
+            return;
+        }
+        if (!director) {
+            showError('Режиссер обязателен');
+            return;
+        }
+
+        const movieData = {
+            title: title,
+            year: year,
+            director: director,
+            posterUrl: posterUrl || 'https://placehold.co/300x450?text=No+Image'
+        };
+
+        try {
+            let url = MOVIES_API_URL;
+            let method = 'POST';
+
+            if (currentEditingMovieId) {
+                url = `${MOVIES_API_URL}/${currentEditingMovieId}`;
+                method = 'PUT';
+            }
+
+            const response = await fetch(url, {
+                method: method,
+                headers: getAuthHeaders(),
+                body: JSON.stringify(movieData)
+            });
+
+            if (response.ok) {
+                hideMovieModal();
+                await loadMovies(); // Перезагружаем фильмы для обновления данных
+                showSuccess(currentEditingMovieId ? 'Фильм обновлен' : 'Фильм добавлен');
+            } else {
+                const error = await response.json();
+                showError(error.error || 'Ошибка сохранения');
+            }
+        } catch (error) {
+            console.error('Ошибка сохранения:', error);
+            showError('Ошибка соединения с сервером');
+        }
+    }
+
+    // Удалить фильм
+    async function deleteMovie(movieId) {
+        if (!confirm('Вы уверены, что хотите удалить этот фильм?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${MOVIES_API_URL}/${movieId}`, {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            });
+
+            if (response.ok) {
+                await loadMovies(); // Перезагружаем фильмы после удаления
+                showSuccess('Фильм удален');
+            } else {
+                const error = await response.json();
+                showError(error.error || 'Ошибка удаления');
+            }
+        } catch (error) {
+            console.error('Ошибка удаления:', error);
+            showError('Ошибка соединения с сервером');
+        }
+    }
+
+    // =============== ФУНКЦИИ ОТОБРАЖЕНИЯ ===============
+
+    // Отрисовка фильмов
+    function renderMovies(moviesToRender) {
+        moviesGrid.innerHTML = '';
+
+        if (moviesToRender.length === 0) {
+            moviesGrid.innerHTML = '<div class="no-results">Фильмы не найдены</div>';
+            return;
+        }
+
+        moviesToRender.forEach(movie => {
+            const movieCard = document.createElement('div');
+            movieCard.className = 'movie-card';
+
+            // Используем posterUrl из бэкенда
+            const posterUrl = movie.posterUrl || movie.poster || 'https://placehold.co/300x450?text=No+Image';
+            const title = movie.title || '';
+            const year = movie.year || '';
+            const director = movie.director || '';
+
+            movieCard.innerHTML = `
+                <img src="${posterUrl}" alt="${title}" class="movie-poster"
+                     onerror="this.src='https://placehold.co/300x450?text=No+Image'">
+                <div class="movie-info">
+                    <div class="movie-title">${title}</div>
+                    <div class="movie-year">${year}</div>
+                    <div class="movie-director">${director}</div>
+                    <div class="movie-actions" style="display: ${isAdmin ? 'flex' : 'none'}">
+                        <button class="btn btn-update" data-id="${movie.id}">Обновить</button>
+                        <button class="btn btn-delete" data-id="${movie.id}">Удалить</button>
+                    </div>
+                </div>
+            `;
+
+            moviesGrid.appendChild(movieCard);
+        });
+
+        // Добавляем обработчики для кнопок управления
+        if (isAdmin) {
+            document.querySelectorAll('.btn-update').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const movieId = parseInt(this.getAttribute('data-id'));
+                    showMovieModal(movieId);
+                });
+            });
+
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const movieId = parseInt(this.getAttribute('data-id'));
+                    deleteMovie(movieId);
+                });
+            });
+        }
+    }
+
+    // Показать модальное окно для фильма
+    async function showMovieModal(movieId = null) {
+        currentEditingMovieId = movieId;
+
+        if (movieId) {
+            // Редактирование существующего фильма
+            try {
+                const response = await fetch(`${MOVIES_API_URL}/${movieId}`);
+
+                if (response.ok) {
+                    const movie = await response.json();
+                    document.getElementById('movie-title').value = movie.title || '';
+                    document.getElementById('movie-year').value = movie.year || '';
+                    document.getElementById('movie-director').value = movie.director || '';
+                    document.getElementById('movie-poster').value = movie.posterUrl || movie.poster || '';
+                    movieModalTitle.textContent = 'Редактировать фильм';
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки фильма:', error);
+                showError('Не удалось загрузить данные фильма');
+                return;
+            }
+        } else {
+            // Добавление нового фильма
+            document.getElementById('movie-title').value = '';
+            document.getElementById('movie-year').value = '';
+            document.getElementById('movie-director').value = '';
+            document.getElementById('movie-poster').value = '';
+            movieModalTitle.textContent = 'Добавить фильм';
+        }
+
+        movieModal.style.display = 'flex';
+    }
+
+    // Обновить UI в зависимости от прав администратора
+    function updateAdminUI() {
+        if (isAdmin) {
+            loginBtn.style.display = 'none';
+            logoutBtn.style.display = 'block';
+            adminIndicator.style.display = 'block';
+            addMovieBtn.style.display = 'block';
+        } else {
+            loginBtn.style.display = 'block';
+            logoutBtn.style.display = 'none';
+            adminIndicator.style.display = 'none';
+            addMovieBtn.style.display = 'none';
+        }
+    }
+
+    // =============== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ===============
+
+    function showLoading() {
+        moviesGrid.innerHTML = '<div class="loading">Загрузка...</div>';
+    }
+
+    function showError(message) {
+        messagesContainer.innerHTML = `
+            <div class="error-message">
+                ${message}
+                <button onclick="this.parentElement.remove()" style="margin-left: 10px; background: none; border: none; color: white; cursor: pointer;">×</button>
+            </div>
+        `;
+    }
+
+    function showSuccess(message) {
+        messagesContainer.innerHTML = `
+            <div class="success-message">
+                ${message}
+                <button onclick="this.parentElement.remove()" style="margin-left: 10px; background: none; border: none; color: white; cursor: pointer;">×</button>
+            </div>
+        `;
+
+        // Автоматически скрыть через 3 секунды
+        setTimeout(() => {
+            if (messagesContainer.firstChild) {
+                messagesContainer.firstChild.remove();
+            }
+        }, 3000);
+    }
+
+    function showLoginModal() {
+        loginModal.style.display = 'flex';
+    }
+
+    function hideLoginModal() {
+        loginModal.style.display = 'none';
+    }
+
+    function hideMovieModal() {
+        movieModal.style.display = 'none';
+        currentEditingMovieId = null;
+    }
+
+    // Автоматическое обновление страницы каждые 60 секунд для синхронизации
+    setInterval(() => {
+        if (document.visibilityState === 'visible') {
+            loadMovies();
+        }
+    }, 60000);
+</script>
+</body>
+</html>

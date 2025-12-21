@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: catalogfilms_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: moviecatalog
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - catalogfilms_network
+
+  backend:
+    build: .
+    container_name: catalogfilms_backend
+    ports:
+      - "8443:8443"
+    depends_on:
+      - postgres
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/moviecatalog
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    volumes:
+      - ./frontend:/app/frontend:ro
+    networks:
+      - catalogfilms_network
+
+volumes:
+  postgres_data:
+
+networks:
+  catalogfilms_network:
+    driver: bridge
